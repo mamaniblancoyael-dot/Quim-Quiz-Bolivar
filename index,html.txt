@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quim Quiz Bolívar</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg,#00c6ff,#0072ff);
+      color: #fff;
+      text-align: center;
+    }
+    header {
+      background: rgba(0,0,0,0.4);
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    }
+    nav {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+    }
+    nav button {
+      flex: 1;
+      margin:0 5px;
+      padding:10px;
+      border:none;
+      border-radius:25px;
+      background:#ff4081;
+      color:white;
+      font-size:1rem;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    nav button:hover { background:#e91e63; transform:scale(1.05);}
+    section { display:none; padding:20px; max-width:700px; margin:auto; background: rgba(255,255,255,0.1); border-radius:20px; box-shadow:0 4px 20px rgba(0,0,0,0.4);}
+    .active{ display:block; }
+    .quiz-option, .game-option{
+      display:block; margin:10px auto; padding:12px; width:80%; border:none; border-radius:12px; background:#ffffff; color:#333; font-size:1rem; cursor:pointer; transition:0.3s;
+    }
+    .quiz-option:hover, .game-option:hover{ background:#00c6ff; color:white; transform:scale(1.05);}
+    #nextBtn{ background:#4caf50; padding:12px 20px; border-radius:20px; font-size:1rem; margin-top:10px;}
+    #nextBtn:hover{background:#388e3c;}
+    #quizFeedback, #gameResult{ margin-top:10px; font-weight:bold; font-size:1.1rem;}
+    .fact-box{background: rgba(255,255,255,0.2); padding:15px; margin:10px; border-radius:12px; font-size:1rem; transition:0.3s;}
+    .fact-box:hover{background:#ff4081; color:white;}
+  </style>
+</head>
+<body>
+<header>⚗️ Quim Quiz Bolívar</header>
+<nav>
+  <button onclick="showPage('home')">🏠 Inicio</button>
+  <button onclick="showPage('quiz')">🧪 Quiz</button>
+  <button onclick="showPage('facts')">📘 Datos</button>
+  <button onclick="showPage('game')">🔮 Adivina</button>
+</nav>
+
+<section id="home" class="active">
+  <h2>Bienvenido</h2>
+  <p>Explora, juega y aprende química con Quim Quiz Bolívar.  
+  Pon a prueba tus conocimientos con quizzes y juegos interactivos.</p>
+</section>
+
+<section id="quiz">
+  <h2>🧪 Quiz de Química</h2>
+  <div id="quizContainer">
+    <div id="questionText"></div>
+    <div id="optionsContainer"></div>
+    <div id="quizFeedback"></div>
+    <button id="nextBtn" onclick="nextQuestion()" class="hidden">➡️ Siguiente</button>
+    <div id="quizResult" class="hidden"></div>
+  </div>
+</section>
+
+<section id="facts">
+  <h2>📘 Datos curiosos</h2>
+  <div class="fact-box">⚡ El agua puede hervir y congelarse al mismo tiempo bajo presión especial.</div>
+  <div class="fact-box">💎 El diamante está hecho solo de carbono.</div>
+  <div class="fact-box">☀️ La fotosíntesis produce casi todo el oxígeno que respiramos.</div>
+  <div class="fact-box">🧲 El helio es tan ligero que escapa lentamente al espacio.</div>
+  <div class="fact-box">🔥 El mercurio es el único metal líquido a temperatura ambiente.</div>
+</section>
+
+<section id="game">
+  <h2>🔮 Adivina el elemento</h2>
+  <p id="gameQuestion"></p>
+  <div id="gameOptions"></div>
+  <div id="gameResult" class="hidden"></div>
+</section>
+
+<script>
+function showPage(page){
+  ['home','quiz','facts','game'].forEach(id=>{
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(page).classList.add('active');
+  if(page==='quiz') startQuiz();
+  if(page==='game') startGame();
+}
+
+// --- Quiz ---
+const quizData=[
+  {question:"¿Cuál es el símbolo químico del agua?", options:["H2O","O2","CO2","NaCl"], answer:"H2O"},
+  {question:"¿Qué elemento tiene el símbolo 'Na'?", options:["Nitrógeno","Sodio","Neón","Nafio"], answer:"Sodio"},
+  {question:"¿Cuál es la fórmula del dióxido de carbono?", options:["CO","CO2","C2O","O2"], answer:"CO2"},
+  {question:"¿Qué gas es necesario para la respiración?", options:["Oxígeno","Nitrógeno","CO2","Hidrógeno"], answer:"Oxígeno"},
+  {question:"¿Número atómico del carbono?", options:["6","12","8","14"], answer:"6"}
+];
+let currentQuestion=0; let score=0;
+
+function startQuiz(){
+  currentQuestion=0; score=0;
+  document.getElementById('quizResult').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('quizFeedback').textContent='';
+  loadQuestion();
+}
+function loadQuestion(){
+  const q=quizData[currentQuestion];
+  document.getElementById('questionText').textContent=Pregunta ${currentQuestion+1}: ${q.question};
+  const optionsContainer=document.getElementById('optionsContainer');
+  optionsContainer.innerHTML='';
+  q.options.forEach(option=>{
+    const btn=document.createElement('button');
+    btn.textContent=option; btn.classList.add('quiz-option');
+    btn.onclick=()=>selectOption(option);
+    optionsContainer.appendChild(btn);
+  });
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('quizFeedback').textContent='';
+}
+function selectOption(selected){
+  const q=quizData[currentQuestion];
+  if(selected===q.answer){ score++; document.getElementById('quizFeedback').textContent="✅ Correcto!"; }
+  else{ document.getElementById('quizFeedback').textContent="❌ Era "+q.answer; }
+  document.querySelectorAll('#optionsContainer button').forEach(btn=>btn.disabled=true);
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion>=quizData.length){
+    document.getElementById('questionText').textContent='🎉 ¡Quiz terminado!';
+    document.getElementById('optionsContainer').innerHTML='';
+    document.getElementById('nextBtn').classList.add('hidden');
+    const resultDiv=document.getElementById('quizResult');
+    resultDiv.textContent=✅ Tu puntaje es ${score} de ${quizData.length};
+    resultDiv.classList.remove('hidden');
+  }else loadQuestion();
+}
+
+// --- Juego Adivina ---
+const elements=[
+  {hint:"Soy el gas más ligero y se usó en zepelines", answer:"Hidrógeno", options:["Oxígeno","Hidrógeno","Helio","Nitrógeno"]},
+  {hint:"Soy un gas noble usado en luces de colores", answer:"Neón", options:["Sodio","Neón","Argón","Cloro"]},
+  {hint:"Metal líquido a temperatura ambiente", answer:"Mercurio", options:["Mercurio","Plata","Cobre","Plomo"]}
+];
+let gameIndex=0;
+function startGame(){
+  gameIndex=Math.floor(Math.random()*elements.length);
+  const q=elements[gameIndex];
+  document.getElementById('gameQuestion').textContent="Pista: "+q.hint;
+  const cont=document.getElementById('gameOptions');
+  cont.innerHTML='';
+  q.options.forEach(op=>{
+    const btn=document.createElement('button');
+    btn.textContent=op; btn.classList.add('game-option');
+    btn.onclick=()=>checkGame(op);
+    cont.appendChild(btn);
+  });
+  document.getElementById('gameResult').classList.add('hidden');
+}
+function checkGame(op){
+  const q=elements[gameIndex];
+  const result=document.getElementById('gameResult');
+  if(op===q.answer){ result.textContent="✅ Correcto!"; }
+  else{ result.textContent="❌ Era "+q.answer; }
+  result.classList.remove('hidden');
+  document.querySelectorAll('#gameOptions button').forEach(b=>b.disabled=true);
+}
+</script>
+</body>
+</html>
